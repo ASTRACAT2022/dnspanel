@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package docklet.v1;
+
+option go_package = "github.com/docklet/docklet/pkg/protocol";
+
+service DockletService {
+  // Bidirectional stream for all communication
+  rpc Stream(stream Envelope) returns (stream Envelope);
+}
+
+message Envelope {
+  string request_id = 1; // correlation ID
+  int64 timestamp = 2;
+
+  oneof payload {
+    Handshake handshake = 10;
+    HandshakeAck handshake_ack = 11;
+    Command command = 12;
+    Response response = 13;
+    Heartbeat heartbeat = 14;
+  }
+}
+
+message Handshake {
+  string node_id = 1;
+  string machine_id = 2;
+  string hostname = 3;
+  string version = 4;
+}
+
+message HandshakeAck {
+  bool success = 1;
+  string error_message = 2;
+}
+
+message Command {
+  string type = 1; // e.g., "docker.ps", "docker.run"
+  bytes payload = 2; // JSON or binary payload
+}
+
+message Response {
+  // request_id in Envelope correlates this response to a command
+  int32 status_code = 1; // 0 = OK, >0 = Error
+  string error_message = 2;
+  bytes payload = 3;
+}
+
+message Heartbeat {
+  int64 timestamp = 1;
+}
