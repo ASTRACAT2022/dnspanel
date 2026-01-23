@@ -1,0 +1,10 @@
+# Binaries
+hub
+agent
+cli
+
+# Logs
+*.log
+
+# Bin directory (if local)
+bin/
